@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moba Scripts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scripts">
+<meta name="theme-color" content="#14171a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#14171a;--panel:#1f2327;--line:#323840;--text:#f2f2ee;--mute:#9aa1a9;--road:#f5c400;--danger:#ff6b5e;
+--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,"Avenir Next",system-ui,sans-serif;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}
+.screen{display:none;height:100%;flex-direction:column;padding:calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 14px)}
+.screen.on{display:flex}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.item{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--road);border-radius:6px;padding:14px;text-align:left;width:100%}
+.item b{display:block;font-size:18px}
+.item span{color:var(--mute);font-size:14px}
+.empty{color:var(--mute);padding:30px 4px}
+.bar{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;font-weight:600}
+.btn.main{background:var(--road);color:#14171a;border-color:var(--road);flex:1}
+.btn.del{color:var(--danger)}
+.btn:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--road);outline-offset:2px}
+input.title{width:100%;background:none;border:0;border-bottom:2px solid var(--line);padding:8px 0;font-size:24px;font-weight:800;margin-bottom:10px}
+textarea{flex:1;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;resize:none;line-height:1.6}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+#prompter{padding:0;background:#000}
+#view{flex:1;overflow:hidden;position:relative}
+#view.mirror #txt{transform-origin:center}
+#txt{position:absolute;left:0;right:0;top:0;padding:42vh 22px 60vh;font-weight:700;line-height:1.35;text-align:center;white-space:pre-wrap;will-change:transform}
+#guide{position:absolute;left:0;right:0;top:40%;height:3px;background:var(--road);opacity:.55;pointer-events:none}
+#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:30vw;font-weight:800;color:var(--road);background:rgba(0,0,0,.75);z-index:3}
+#ctl{background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(var(--safe-b) + 10px);display:grid;gap:8px}
+#ctl .row{display:flex;align-items:center;gap:10px}
+#ctl label{width:64px;color:var(--mute);font-size:14px}
+#ctl input[type=range]{flex:1;accent-color:var(--road)}
+#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 90px);transform:translateX(-50%);background:var(--road);color:#14171a;padding:10px 16px;border-radius:6px;font-weight:700;display:none;z-index:9}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <h1>Moba Scripts</h1>
+  <p class="sub">Offline scripts for Travel With Moba and Realtor Insides.</p>
+  <div class="list" id="list"></div>
+  <div class="bar">
+    <button class="btn main" id="new">New script</button>
+    <button class="btn" id="exp">Backup</button>
+    <button class="btn" id="imp">Restore</button>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</section>
+
+<section id="editor" class="screen">
+  <input class="title" id="t" placeholder="Script title" aria-label="Script title">
+  <textarea id="b" placeholder="Paste or type the script here. Put each spoken line on its own line." aria-label="Script text"></textarea>
+  <p class="note" id="stat"></p>
+  <div class="bar">
+    <button class="btn" id="back">Back</button>
+    <button class="btn del" id="del">Delete</button>
+    <button class="btn main" id="go">Open prompter</button>
+  </div>
+</section>
+
+<section id="prompter" class="screen">
+  <div id="view"><div id="guide"></div><div id="count"></div><div id="txt"></div></div>
+  <div id="ctl">
+    <div class="row"><label for="spd">Speed</label><input type="range" id="spd" min="5" max="200" value="40"></div>
+    <div class="row"><label for="siz">Size</label><input type="range" id="siz" min="22" max="72" value="38"></div>
+    <div class="bar" style="margin:0">
+      <button class="btn" id="exit">Exit</button>
+      <button class="btn" id="mir">Mirror</button>
+      <button class="btn" id="top">Restart</button>
+      <button class="btn main" id="play">Start</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+var KEY="moba_scripts_v1", $=function(i){return document.getElementById(i)};
+var data=load(), cur=null;
+
+function load(){
+  try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.scripts)return d}catch(e){}
+  return {scripts:[{id:"s"+Date.now(),title:"Reel: Buraq, tu tayyar hai?",body:
+"26 December. Lambi ride. Buraq se ek sawal hai...\n\nBuraq, service ho gayi, dhul bhi gaya... lekin kya tu mera saman aur itni lambi ride utha lega?\n\n(Buraq ka jawab: rev ya horn)\n\nAcha, ab sawal mujh se... kya main tayyar hoon?\n\nLuggage abhi baqi hai, shopping abhi baqi hai... lekin jazba poora hai.\n\nKahan jaa rahe hain? Abhi secret hai. Aap guess karo, comment mein batao.",ts:Date.now()}],mirror:false,spd:40,siz:38};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Could not save. Storage is full or blocked.")}}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},2200)}
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)})}
+function words(s){var m=s.trim().match(/\S+/g);return m?m.length:0}
+
+function render(){
+  var l=$("list");l.innerHTML="";
+  if(!data.scripts.length){l.innerHTML='<div class="empty">No scripts yet. Tap New script to write your first one.</div>';return}
+  data.scripts.slice().sort(function(a,b){return b.ts-a.ts}).forEach(function(s){
+    var b=document.createElement("button");b.className="item";
+    var n=words(s.body);b.innerHTML="<b></b><span>"+n+" words, about "+Math.max(1,Math.round(n/130*60))+" sec</span>";
+    b.firstChild.textContent=s.title||"Untitled";
+    b.onclick=function(){openEd(s.id)};l.appendChild(b);
+  });
+}
+function openEd(id){
+  cur=data.scripts.filter(function(s){return s.id===id})[0];
+  $("t").value=cur.title;$("b").value=cur.body;stat();show("editor");
+}
+function stat(){var n=words($("b").value);$("stat").textContent=n+" words, about "+Math.max(1,Math.round(n/130*60))+" sec at speaking pace"}
+function commit(){if(!cur)return;cur.title=$("t").value.trim();cur.body=$("b").value;cur.ts=Date.now();save()}
+
+$("new").onclick=function(){var s={id:"s"+Date.now(),title:"",body:"",ts:Date.now()};data.scripts.push(s);save();openEd(s.id);$("t").focus()};
+$("b").oninput=function(){stat();commit()};$("t").oninput=commit;
+$("back").onclick=function(){commit();if(cur&&!cur.title&&!cur.body.trim()){data.scripts=data.scripts.filter(function(s){return s!==cur});save()}cur=null;render();show("home")};
+$("del").onclick=function(){if(!confirm("Delete this script?"))return;data.scripts=data.scripts.filter(function(s){return s!==cur});save();cur=null;render();show("home")};
+
+$("exp").onclick=function(){
+  var blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="moba-scripts-backup.json";
+  document.body.appendChild(a);a.click();a.remove();toast("Backup file ready. Save it to Files.");
+};
+$("imp").onclick=function(){$("file").click()};
+$("file").onchange=function(e){
+  var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var d=JSON.parse(r.result);if(!d.scripts)throw 0;
+    var have={};data.scripts.forEach(function(s){have[s.id]=1});
+    d.scripts.forEach(function(s){if(!have[s.id])data.scripts.push(s)});
+    save();render();toast("Restored "+d.scripts.length+" scripts.")}catch(x){toast("That file is not a Moba Scripts backup.")}};
+  r.readAsText(f);e.target.value="";
+};
+
+/* prompter */
+var pos=0,run=false,last=0,raf=0,wake=null,txt=$("txt"),view=$("view");
+function applyT(){txt.style.transform="translateY("+(-pos)+"px)"+(data.mirror?" scaleX(-1)":"")}
+function maxPos(){return Math.max(0,txt.scrollHeight-view.clientHeight)}
+function tick(t){
+  if(!run)return;var dt=(t-last)/1000;last=t;
+  pos+=data.spd*dt*(data.siz/38);
+  if(pos>=maxPos()){pos=maxPos();stop();applyT();return}
+  applyT();raf=requestAnimationFrame(tick);
+}
+function start(){
+  var c=$("count"),n=3;c.style.display="flex";c.textContent=n;
+  var iv=setInterval(function(){n--;if(n<=0){clearInterval(iv);c.style.display="none";run=true;last=performance.now();$("play").textContent="Pause";raf=requestAnimationFrame(tick);lock()}else c.textContent=n},1000);
+  start.iv=iv;
+}
+function stop(){run=false;cancelAnimationFrame(raf);$("play").textContent=pos>0?"Resume":"Start";unlock()}
+function lock(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wake=w}).catch(function(){})}catch(e){}}
+function unlock(){try{if(wake){wake.release();wake=null}}catch(e){}}
+function setFont(){txt.style.fontSize=data.siz+"px"}
+
+$("go").onclick=function(){commit();txt.textContent=cur.body||"(empty script)";pos=0;
+  $("spd").value=data.spd;$("siz").value=data.siz;setFont();applyT();$("play").textContent="Start";show("prompter")};
+$("play").onclick=function(){if(run)stop();else if($("count").style.display==="flex"){}else start()};
+$("exit").onclick=function(){stop();clearInterval(start.iv);$("count").style.display="none";show("editor")};
+$("top").onclick=function(){pos=0;applyT();if(!run)$("play").textContent="Start"};
+$("mir").onclick=function(){data.mirror=!data.mirror;save();applyT();toast(data.mirror?"Mirror on":"Mirror off")};
+$("spd").oninput=function(){data.spd=+this.value;save()};
+$("siz").oninput=function(){data.siz=+this.value;save();setFont()};
+var ty=0;
+view.addEventListener("touchstart",function(e){ty=e.touches[0].clientY},{passive:true});
+view.addEventListener("touchmove",function(e){var y=e.touches[0].clientY;pos=Math.min(maxPos(),Math.max(0,pos+(ty-y)));ty=y;applyT()},{passive:true});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&run)stop()});
+
+render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>
