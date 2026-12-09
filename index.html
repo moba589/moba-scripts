@@ -8,56 +8,92 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Scripts">
-<meta name="theme-color" content="#14171a">
+<meta name="theme-color" content="#080c12">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--bg:#14171a;--panel:#1f2327;--line:#323840;--text:#f2f2ee;--mute:#9aa1a9;--road:#f5c400;--danger:#ff6b5e;
---safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+:root{--bg:#080c12;--panel:#101722;--line:#22304a;--text:#e8f1ff;--mute:#7f93b0;--acc:#4fd1ff;--drone:#ffb347;--ok:#5df2b0;--danger:#ff6b7a;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,"Avenir Next",system-ui,sans-serif;overscroll-behavior:none}
-button,input,textarea{font:inherit;color:inherit}
-.screen{display:none;height:100%;flex-direction:column;padding:calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 14px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,"SF Pro Display","Avenir Next",system-ui,sans-serif;overscroll-behavior:none}
+button,input,textarea,select{font:inherit;color:inherit}
+.screen{display:none;height:100%;flex-direction:column;padding:calc(var(--st) + 14px) 16px calc(var(--sb) + 14px)}
 .screen.on{display:flex}
-h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+h1{font-size:32px;font-weight:300;letter-spacing:.01em;margin:6px 0 2px}
+h1 b{font-weight:800;color:var(--acc)}
 .sub{color:var(--mute);margin:0 0 16px;font-size:15px}
-.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.item{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--road);border-radius:6px;padding:14px;text-align:left;width:100%}
-.item b{display:block;font-size:18px}
-.item span{color:var(--mute);font-size:14px}
-.empty{color:var(--mute);padding:30px 4px}
+.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:2px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);padding:14px 16px;text-align:left;width:100%;border-radius:2px}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--acc);pointer-events:none}
+.card::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.card::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.card b{display:block;font-size:18px;font-weight:600}
+.card span{color:var(--mute);font-size:14px}
+.empty{color:var(--mute);padding:24px 4px}
 .bar{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-.btn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;font-weight:600}
-.btn.main{background:var(--road);color:#14171a;border-color:var(--road);flex:1}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:12px 16px;font-weight:600}
+.btn.main{background:var(--acc);color:#04121a;border-color:var(--acc);flex:1}
 .btn.del{color:var(--danger)}
 .btn:active{transform:translateY(1px)}
-:focus-visible{outline:3px solid var(--road);outline-offset:2px}
-input.title{width:100%;background:none;border:0;border-bottom:2px solid var(--line);padding:8px 0;font-size:24px;font-weight:800;margin-bottom:10px}
-textarea{flex:1;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;resize:none;line-height:1.6}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input.title{width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 0;font-size:24px;font-weight:300;margin-bottom:10px}
+textarea{flex:1;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:14px;resize:none;line-height:1.6}
 .note{color:var(--mute);font-size:13px;margin:8px 0 0}
-#prompter{padding:0;background:#000}
+.tabs{display:flex;gap:0;margin-bottom:10px;border:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;padding:10px;font-weight:600;color:var(--mute)}
+.tabs button.on{background:var(--acc);color:#04121a}
+.pane{display:none;flex:1;min-height:0;flex-direction:column}
+.pane.on{display:flex}
+.shots{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.shot{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:10px 12px}
+.shot.done{opacity:.55}
+.shot.done .info b{text-decoration:line-through}
+.tick{width:34px;height:34px;flex:none;border:2px solid var(--line);background:none;border-radius:2px;color:#04121a;font-weight:800;font-size:20px;line-height:1}
+.shot.done .tick{background:var(--ok);border-color:var(--ok)}
+.info{flex:1;min-width:0}
+.info b{display:block;font-weight:600}
+.info small{display:block;color:var(--mute);font-size:14px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border:1px solid var(--acc);color:var(--acc);margin-right:6px;border-radius:2px}
+.chip.drone{border-color:var(--drone);color:var(--drone)}
+.chip.phone{border-color:var(--mute);color:var(--mute)}
+.x{background:none;border:0;color:var(--mute);font-size:22px;padding:4px 8px}
+.add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.add input,.add select{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:10px;width:100%}
+.add input{grid-column:1/-1}
+.add .btn{grid-column:1/-1}
+.sn{flex:none;font-weight:800;color:var(--acc);font-size:15px;min-width:34px;font-variant-numeric:tabular-nums}
+.mv{display:flex;flex-direction:column}
+.mv button{background:none;border:0;color:var(--mute);font-size:14px;line-height:1;padding:5px 8px}
+.cues{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cues button{background:none;border:1px solid var(--acc);color:var(--acc);padding:5px 11px;font-weight:700;font-size:13px;border-radius:2px}
+.cue{display:inline-block;font-size:.5em;font-weight:800;color:var(--acc);border:1px solid var(--acc);padding:0 .45em;margin:0 .3em;vertical-align:middle;border-radius:2px}
+.prog{color:var(--ok);font-weight:600;font-size:14px;margin:0 0 8px}
+#prompter{padding:0;background:#000;position:relative}
 #view{flex:1;overflow:hidden;position:relative}
-#view.mirror #txt{transform-origin:center}
 #txt{position:absolute;left:0;right:0;top:0;padding:42vh 22px 60vh;font-weight:700;line-height:1.35;text-align:center;white-space:pre-wrap;will-change:transform}
-#guide{position:absolute;left:0;right:0;top:40%;height:3px;background:var(--road);opacity:.55;pointer-events:none}
-#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:30vw;font-weight:800;color:var(--road);background:rgba(0,0,0,.75);z-index:3}
-#ctl{background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(var(--safe-b) + 10px);display:grid;gap:8px}
+#guide{position:absolute;left:0;right:0;top:40%;height:2px;background:var(--acc);opacity:.6;pointer-events:none}
+#rec{position:absolute;top:calc(var(--st) + 10px);right:14px;width:10px;height:10px;border-radius:50%;background:var(--danger);display:none;z-index:2}
+#rec.on{display:block;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}
+#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:30vw;font-weight:200;color:var(--acc);background:rgba(0,0,0,.78);z-index:3}
+#ctl{background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(var(--sb) + 10px);display:grid;gap:8px}
 #ctl .row{display:flex;align-items:center;gap:10px}
 #ctl label{width:64px;color:var(--mute);font-size:14px}
-#ctl input[type=range]{flex:1;accent-color:var(--road)}
-#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 90px);transform:translateX(-50%);background:var(--road);color:#14171a;padding:10px 16px;border-radius:6px;font-weight:700;display:none;z-index:9}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+#ctl input[type=range]{flex:1;accent-color:var(--acc)}
+#panel{display:none;position:absolute;top:calc(var(--st) + 8px);left:10px;right:10px;max-height:46%;overflow:auto;background:rgba(8,12,18,.95);border:1px solid var(--line);padding:10px;z-index:4}
+#panel.on{display:block}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 90px);transform:translateX(-50%);background:var(--acc);color:#04121a;padding:10px 16px;font-weight:700;display:none;z-index:9;border-radius:2px}
 </style>
 </head>
 <body>
 
 <section id="home" class="screen on">
-  <h1>Moba Scripts</h1>
-  <p class="sub">Offline scripts for Travel With Moba and Realtor Insides.</p>
+  <h1>Moba <b>Scripts</b></h1>
+  <p class="sub">Script, shots aur camera angles. Sab offline.</p>
   <div class="list" id="list"></div>
   <div class="bar">
     <button class="btn main" id="new">New script</button>
-    <button class="btn" id="exp">Backup</button>
+    <button class="btn" id="exp">Share backup</button>
     <button class="btn" id="imp">Restore</button>
   </div>
   <input type="file" id="file" accept=".json,application/json" hidden>
@@ -65,22 +101,45 @@ textarea{flex:1;width:100%;background:var(--panel);border:1px solid var(--line);
 
 <section id="editor" class="screen">
   <input class="title" id="t" placeholder="Script title" aria-label="Script title">
-  <textarea id="b" placeholder="Paste or type the script here. Put each spoken line on its own line." aria-label="Script text"></textarea>
-  <p class="note" id="stat"></p>
+  <div class="tabs"><button id="tabS" class="on">Script</button><button id="tabH">Shots</button><button id="tabA">AI</button></div>
+  <div class="pane on" id="pS">
+    <textarea id="b" placeholder="Yahan script likhein. Har baat nayi line par." aria-label="Script text"></textarea>
+    <p class="note" id="stat"></p>
+    <div class="cues" id="cues"></div>
+    <p class="note">Shot number par tap karein, cue script mein lag jayega (jaise [S3]).</p>
+  </div>
+  <div class="pane" id="pH">
+    <p class="prog" id="prog"></p>
+    <div class="shots" id="shots"></div>
+    <div class="add">
+      <select id="ac" aria-label="Camera"><option value="p3">Pocket 3</option><option value="drone">Mavic Air 2</option><option value="phone">Phone</option></select>
+      <select id="aa" aria-label="Angle"></select>
+      <input id="an" placeholder="Shot note, jaise: tyre ka close-up" aria-label="Shot note">
+      <button class="btn" id="addb">Add shot</button>
+    </div>
+    <button class="btn" id="rst" style="margin-top:8px">Reset ticks</button>
+  </div>
+  <div class="pane" id="pA">
+    <textarea id="brief" style="flex:none;height:92px" placeholder="Brief (optional): channel, platform, kitni lambi, tone, kya nahi dikhana..." aria-label="Brief for AI"></textarea>
+    <textarea id="aiout" readonly style="margin-top:8px" aria-label="AI export text"></textarea>
+    <div class="bar"><button class="btn main" id="aicopy">Copy for AI</button><button class="btn" id="aishare">Share</button></div>
+  </div>
   <div class="bar">
     <button class="btn" id="back">Back</button>
     <button class="btn del" id="del">Delete</button>
-    <button class="btn main" id="go">Open prompter</button>
+    <button class="btn main" id="go">Prompter</button>
   </div>
 </section>
 
 <section id="prompter" class="screen">
-  <div id="view"><div id="guide"></div><div id="count"></div><div id="txt"></div></div>
+  <div id="panel"><div class="shots" id="pshots"></div></div>
+  <div id="view"><div id="guide"></div><div id="rec"></div><div id="count"></div><div id="txt"></div></div>
   <div id="ctl">
     <div class="row"><label for="spd">Speed</label><input type="range" id="spd" min="5" max="200" value="40"></div>
     <div class="row"><label for="siz">Size</label><input type="range" id="siz" min="22" max="72" value="38"></div>
     <div class="bar" style="margin:0">
       <button class="btn" id="exit">Exit</button>
+      <button class="btn" id="shb">Shots</button>
       <button class="btn" id="mir">Mirror</button>
       <button class="btn" id="top">Restart</button>
       <button class="btn main" id="play">Start</button>
@@ -92,80 +151,154 @@ textarea{flex:1;width:100%;background:var(--panel);border:1px solid var(--line);
 
 <script>
 (function(){
-var KEY="moba_scripts_v1", $=function(i){return document.getElementById(i)};
-var data=load(), cur=null;
-
-function load(){
-  try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.scripts)return d}catch(e){}
-  return {scripts:[{id:"s"+Date.now(),title:"Reel: Buraq, tu tayyar hai?",body:
-"26 December. Lambi ride. Buraq se ek sawal hai...\n\nBuraq, service ho gayi, dhul bhi gaya... lekin kya tu mera saman aur itni lambi ride utha lega?\n\n(Buraq ka jawab: rev ya horn)\n\nAcha, ab sawal mujh se... kya main tayyar hoon?\n\nLuggage abhi baqi hai, shopping abhi baqi hai... lekin jazba poora hai.\n\nKahan jaa rahe hain? Abhi secret hai. Aap guess karo, comment mein batao.",ts:Date.now()}],mirror:false,spd:40,siz:38};
-}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Could not save. Storage is full or blocked.")}}
-function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},2200)}
+var KEY="moba_scripts_v1",$=function(i){return document.getElementById(i)};
+var CAM={p3:"Pocket 3",drone:"Mavic Air 2",phone:"Phone"};
+var ANG={p3:["Talking","Close-up","Low angle","Push-in","Rear","POV","Gimbal follow","Tripod wide"],
+drone:["Top-down","Orbit","Reveal","Fly-by","Pull-back","Follow"],
+phone:["Selfie","Time-lapse","Slow-mo","Wide","Detail"]};
+function uid(p){return p+Math.random().toString(36).slice(2,9)}
+function mk(title,body,shots){return{id:uid("s"),title:title,body:body,ts:Date.now(),shots:shots.map(function(a,i){return{id:uid("h"),n:i+1,cam:a[0],angle:a[1],note:a[2],done:false}})}}
+function seed(){return[
+mk("Reel 1: Buraq, tu tayyar hai?","Dekho yaar, 26 December aa rahi hai. Lambi ride hai, aur ab Buraq se seedhi baat karni padegi.\n\nBuraq, bhai sach bata. Service bhi karwa di, dhulai bhi ho gayi. Ab bas itna bata de, itna saman aur itna lamba safar, utha lega na?\n\nHaan haan, pata hai, tujhe to koi dikkat hi nahi. Asal masla to mera hai, honestly.\n\nAbhi to bag bhi nahi bandhe, shopping bhi baqi hai. Bas dil mein ek jazba hai ke chalna hai. Baqi raste mein dekh lenge.\n\nKahan ja rahe hain? Wo abhi nahi bataunga. Aap guess karo, comment mein likho. Dekhte hain kaun sahi pakadta hai.",
+[["p3","Push-in","Headlight close-up, engine start"],["p3","Talking","Moba Buraq ke saamne, Mic 3 on"],["p3","Close-up","Tyre aur engine, horn ya rev"],["p3","Close-up","Helmet aur gloves"],["p3","Rear","Buraq door jati hui"]]),
+mk("Reel 2: Sirf Buraq (bina bole)","Buraq.\n\nService ho gayi.\n\nDhul bhi gayi.\n\nAb bas ek kaam baqi hai.\n\n26 Dec.",
+[["p3","Close-up","Tank par roshni, engine start"],["p3","Low angle","Chain aur sprocket"],["p3","Close-up","Headlight on, phir mirror"],["p3","Close-up","Throttle par haath, gloves"],["p3","Close-up","Exhaust, phir tyre"],["drone","Top-down","Park ke raste par Buraq"],["p3","Rear","Buraq door jati hui"]]),
+mk("Reel 3: Buraq vs Saman","Ye dekho. Ye sab saman hai. Aur ye sab Buraq pe jayega.\n\nEk bag yahan. Theek hai. Doosra yahan. Haan, ye bhi chal jayega. Ye wala? Hmm. Ye wala to sochna padega.\n\nAur sab se mazedar baat bataun? Shopping abhi hui hi nahi. Matlab ye to sirf trailer hai.\n\nAap batao, kya lagta hai, Buraq kitna utha sakti hai? Sach sach batana.",
+[["p3","Tripod wide","Saman ka dher Buraq ke saamne"],["p3","Tripod wide","Ek ek cheez bike par rakhna"],["p3","Rear","Buraq ka rear, horn"],["phone","Selfie","Moba ka reaction"],["p3","Talking","Aakhri sawal, Mic 3 on"]])]}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.scripts){d.scripts.forEach(function(s){if(!s.shots)s.shots=[];s.shots.forEach(function(h,i){if(!h.n)h.n=i+1})});return d}}catch(e){}
+return{scripts:seed(),mirror:false,spd:40,siz:38}}
+var data=load(),cur=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Save nahi hua. Storage full ya blocked hai.")}}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},2400)}
 function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)})}
-function words(s){var m=s.trim().match(/\S+/g);return m?m.length:0}
+function words(s){var m=s.replace(/\[S\d+\]/g,"").trim().match(/\S+/g);return m?m.length:0}
+function secs(n){return Math.max(1,Math.round(n/130*60))}
 
 function render(){
   var l=$("list");l.innerHTML="";
-  if(!data.scripts.length){l.innerHTML='<div class="empty">No scripts yet. Tap New script to write your first one.</div>';return}
+  if(!data.scripts.length){l.innerHTML='<div class="empty">Abhi koi script nahi. New script dabayein.</div>';return}
   data.scripts.slice().sort(function(a,b){return b.ts-a.ts}).forEach(function(s){
-    var b=document.createElement("button");b.className="item";
-    var n=words(s.body);b.innerHTML="<b></b><span>"+n+" words, about "+Math.max(1,Math.round(n/130*60))+" sec</span>";
-    b.firstChild.textContent=s.title||"Untitled";
+    var b=document.createElement("button");b.className="card";
+    var n=words(s.body),h=s.shots||[],d=h.filter(function(x){return x.done}).length;
+    b.innerHTML="<b></b><span></span>";b.firstChild.textContent=s.title||"Untitled";
+    b.lastChild.textContent=n+" words, ~"+secs(n)+" sec"+(h.length?"  |  "+d+"/"+h.length+" shots":"");
     b.onclick=function(){openEd(s.id)};l.appendChild(b);
   });
 }
-function openEd(id){
-  cur=data.scripts.filter(function(s){return s.id===id})[0];
-  $("t").value=cur.title;$("b").value=cur.body;stat();show("editor");
-}
-function stat(){var n=words($("b").value);$("stat").textContent=n+" words, about "+Math.max(1,Math.round(n/130*60))+" sec at speaking pace"}
+function openEd(id){cur=data.scripts.filter(function(s){return s.id===id})[0];
+  $("t").value=cur.title;$("b").value=cur.body;$("brief").value=cur.brief||"";stat();tab("S");fillAng();shots();show("editor")}
+function stat(){var n=words($("b").value);$("stat").textContent=n+" words, takreeban "+secs(n)+" sec bolne mein"}
 function commit(){if(!cur)return;cur.title=$("t").value.trim();cur.body=$("b").value;cur.ts=Date.now();save()}
+function tab(x){["S","H","A"].forEach(function(k){$("tab"+k).classList.toggle("on",x===k);$("p"+k).classList.toggle("on",x===k)});if(x==="A")aiGen()}
+$("tabS").onclick=function(){tab("S")};$("tabH").onclick=function(){tab("H")};$("tabA").onclick=function(){tab("A")};
 
-$("new").onclick=function(){var s={id:"s"+Date.now(),title:"",body:"",ts:Date.now()};data.scripts.push(s);save();openEd(s.id);$("t").focus()};
+/* AI export: plain Markdown any AI can read */
+function aiText(){
+  var c=cur,sh=c.shots,n=words(c.body),L=[];
+  L.push("# Video plan: "+(c.title||"Untitled"));
+  L.push("");L.push("Gear available: DJI Pocket 3 with DJI Mic 3, DJI Mavic Air 2 (drone), phone.");
+  L.push("Spoken length: about "+n+" words, roughly "+secs(n)+" seconds.");
+  L.push("");L.push("## Brief");L.push((c.brief||"").trim()||"(none given)");
+  L.push("");L.push("## Script");
+  L.push("Spoken lines. A marker like [S3] means shot S3 is on screen from that point.");L.push("");
+  L.push(c.body.trim()||"(empty)");
+  L.push("");L.push("## Shot list");
+  L.push("S number = fixed shot ID. Row order = planned shoot order. Edit order is by S number.");L.push("");
+  if(sh.length){
+    L.push("| Shoot order | Shot | Camera | Angle | Note | Status |");L.push("|---|---|---|---|---|---|");
+    sh.forEach(function(h,i){L.push("| "+(i+1)+" | S"+h.n+" | "+CAM[h.cam]+" | "+h.angle+" | "+(h.note||"-").replace(/\|/g,"/")+" | "+(h.done?"done":"todo")+" |")});
+    L.push("");L.push("Edit order: "+sh.slice().sort(function(a,b){return a.n-b.n}).map(function(h){return"S"+h.n}).join(" > "));
+    L.push("Progress: "+sh.filter(function(h){return h.done}).length+" of "+sh.length+" shots done.");
+  }else L.push("(no shots planned yet)");
+  L.push("");L.push("## How to use this");
+  L.push("You are helping plan, improve or edit this video. Refer to shots by their S number. Keep the script's language and tone, and respect the brief. Do not invent shots, gear or facts that are not listed above.");
+  return L.join("\n");
+}
+function aiGen(){$("aiout").value=aiText()}
+$("brief").oninput=function(){cur.brief=this.value;commit();aiGen()};
+$("aicopy").onclick=function(){var t=$("aiout");aiGen();
+  function ok(){toast("Copy ho gaya. Ab kisi bhi AI mein paste karein.")}
+  function fb(){t.focus();t.select();t.setSelectionRange(0,t.value.length);try{document.execCommand("copy")?ok():toast("Text select karke manually copy karein.")}catch(e){toast("Text select karke manually copy karein.")}}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok,fb);else fb()};
+$("aishare").onclick=function(){aiGen();if(navigator.share)navigator.share({title:cur.title||"Video plan",text:$("aiout").value}).catch(function(){});else toast("Share is device par nahi chalta. Copy for AI use karein.")};
+
+/* shots */
+function cueChips(){var c=$("cues");c.innerHTML="";cur.shots.slice().sort(function(a,b){return a.n-b.n}).forEach(function(h){
+  var b=document.createElement("button");b.textContent="S"+h.n;
+  b.onclick=function(){var t=$("b"),p=t.selectionStart,e=t.selectionEnd;if(p==null){p=e=t.value.length}
+    var ins="[S"+h.n+"] ";t.value=t.value.slice(0,p)+ins+t.value.slice(e);t.selectionStart=t.selectionEnd=p+ins.length;stat();commit()};
+  c.appendChild(b)})}
+function fillAng(){var c=$("ac").value,s=$("aa");s.innerHTML="";ANG[c].forEach(function(a){var o=document.createElement("option");o.textContent=a;s.appendChild(o)})}
+$("ac").onchange=fillAng;
+function shotList(el,edit){
+  el.innerHTML="";var sh=cur.shots;
+  if(!sh.length){el.innerHTML='<div class="empty">Koi shot nahi. Neeche se add karein.</div>';return}
+  sh.forEach(function(h,i){
+    var r=document.createElement("div");r.className="shot"+(h.done?" done":"");
+    var tk=document.createElement("button");tk.className="tick";tk.setAttribute("aria-label","Shot done mark karein");tk.textContent=h.done?"\u2713":"";
+    tk.onclick=function(){h.done=!h.done;cur.ts=Date.now();save();shots()};
+    var inf=document.createElement("div");inf.className="info";
+    var b=document.createElement("b"),c=document.createElement("span");c.className="chip "+h.cam;c.textContent=CAM[h.cam];
+    b.appendChild(c);b.appendChild(document.createTextNode(h.angle));
+    var sm=document.createElement("small");sm.textContent=h.note||"";
+    inf.appendChild(b);if(h.note)inf.appendChild(sm);
+    var sn=document.createElement("span");sn.className="sn";sn.textContent="S"+h.n;r.appendChild(tk);r.appendChild(sn);r.appendChild(inf);
+    if(edit){var mvb=document.createElement("div");mvb.className="mv";[["\u25b2",-1,"upar"],["\u25bc",1,"neeche"]].forEach(function(m){var q=document.createElement("button");q.textContent=m[0];q.setAttribute("aria-label","Shot "+m[2]+" karein");q.onclick=function(){var j=i+m[1],a=cur.shots;if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t;cur.ts=Date.now();save();shots()};mvb.appendChild(q)});r.appendChild(mvb);var x=document.createElement("button");x.className="x";x.setAttribute("aria-label","Shot hatayein");x.textContent="\u00d7";
+      x.onclick=function(){cur.shots.splice(i,1);cur.ts=Date.now();save();shots()};r.appendChild(x)}
+    el.appendChild(r);
+  });
+}
+function shots(){if(!cur)return;
+  var n=cur.shots.length,d=cur.shots.filter(function(x){return x.done}).length;
+  $("prog").textContent=d+" / "+n+" shots ho gaye";
+  shotList($("shots"),true);shotList($("pshots"),false);cueChips()}
+$("addb").onclick=function(){var mx=cur.shots.reduce(function(m,h){return Math.max(m,h.n||0)},0);cur.shots.push({id:uid("h"),n:mx+1,cam:$("ac").value,angle:$("aa").value,note:$("an").value.trim(),done:false});
+  $("an").value="";cur.ts=Date.now();save();shots()};
+$("rst").onclick=function(){if(!confirm("Saari ticks hata dein?"))return;cur.shots.forEach(function(h){h.done=false});save();shots()};
+
+$("new").onclick=function(){var s={id:uid("s"),title:"",body:"",ts:Date.now(),shots:[]};data.scripts.push(s);save();openEd(s.id);$("t").focus()};
 $("b").oninput=function(){stat();commit()};$("t").oninput=commit;
-$("back").onclick=function(){commit();if(cur&&!cur.title&&!cur.body.trim()){data.scripts=data.scripts.filter(function(s){return s!==cur});save()}cur=null;render();show("home")};
-$("del").onclick=function(){if(!confirm("Delete this script?"))return;data.scripts=data.scripts.filter(function(s){return s!==cur});save();cur=null;render();show("home")};
+$("back").onclick=function(){commit();if(cur&&!cur.title&&!cur.body.trim()&&!cur.shots.length){data.scripts=data.scripts.filter(function(s){return s!==cur});save()}cur=null;render();show("home")};
+$("del").onclick=function(){if(!confirm("Ye script delete karein?"))return;data.scripts=data.scripts.filter(function(s){return s!==cur});save();cur=null;render();show("home")};
 
+/* backup / restore: newest edit wins */
 $("exp").onclick=function(){
-  var blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="moba-scripts-backup.json";
-  document.body.appendChild(a);a.click();a.remove();toast("Backup file ready. Save it to Files.");
+  var json=JSON.stringify(data,null,1),name="moba-scripts-backup.json";
+  try{var f=new File([json],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Moba Scripts backup"}).catch(function(){});return}}catch(e){}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();toast("Backup file ban gayi.");
 };
 $("imp").onclick=function(){$("file").click()};
 $("file").onchange=function(e){
   var f=e.target.files[0];if(!f)return;var r=new FileReader();
-  r.onload=function(){try{var d=JSON.parse(r.result);if(!d.scripts)throw 0;
-    var have={};data.scripts.forEach(function(s){have[s.id]=1});
-    d.scripts.forEach(function(s){if(!have[s.id])data.scripts.push(s)});
-    save();render();toast("Restored "+d.scripts.length+" scripts.")}catch(x){toast("That file is not a Moba Scripts backup.")}};
+  r.onload=function(){try{var d=JSON.parse(r.result);if(!d.scripts)throw 0;var add=0,upd=0;
+    d.scripts.forEach(function(s){if(!s.shots)s.shots=[];s.shots.forEach(function(h,i){if(!h.n)h.n=i+1});
+      var ex=data.scripts.filter(function(x){return x.id===s.id})[0];
+      if(!ex){data.scripts.push(s);add++}else if((s.ts||0)>(ex.ts||0)){data.scripts[data.scripts.indexOf(ex)]=s;upd++}});
+    save();render();toast(add+" nayi, "+upd+" update hui.")}catch(x){toast("Ye Moba Scripts ki backup file nahi hai.")}};
   r.readAsText(f);e.target.value="";
 };
 
 /* prompter */
 var pos=0,run=false,last=0,raf=0,wake=null,txt=$("txt"),view=$("view");
+function buildTxt(s){txt.innerHTML="";s.split(/(\[S\d+\])/).forEach(function(p){if(/^\[S\d+\]$/.test(p)){var e=document.createElement("span");e.className="cue";e.textContent=p.slice(1,-1);txt.appendChild(e)}else txt.appendChild(document.createTextNode(p))})}
 function applyT(){txt.style.transform="translateY("+(-pos)+"px)"+(data.mirror?" scaleX(-1)":"")}
 function maxPos(){return Math.max(0,txt.scrollHeight-view.clientHeight)}
-function tick(t){
-  if(!run)return;var dt=(t-last)/1000;last=t;
-  pos+=data.spd*dt*(data.siz/38);
-  if(pos>=maxPos()){pos=maxPos();stop();applyT();return}
-  applyT();raf=requestAnimationFrame(tick);
-}
-function start(){
-  var c=$("count"),n=3;c.style.display="flex";c.textContent=n;
-  var iv=setInterval(function(){n--;if(n<=0){clearInterval(iv);c.style.display="none";run=true;last=performance.now();$("play").textContent="Pause";raf=requestAnimationFrame(tick);lock()}else c.textContent=n},1000);
-  start.iv=iv;
-}
-function stop(){run=false;cancelAnimationFrame(raf);$("play").textContent=pos>0?"Resume":"Start";unlock()}
+function tick(t){if(!run)return;var dt=(t-last)/1000;last=t;pos+=data.spd*dt*(data.siz/38);
+  if(pos>=maxPos()){pos=maxPos();stop();applyT();return}applyT();raf=requestAnimationFrame(tick)}
+function start(){var c=$("count"),n=3;c.style.display="flex";c.textContent=n;
+  start.iv=setInterval(function(){n--;if(n<=0){clearInterval(start.iv);c.style.display="none";run=true;last=performance.now();
+    $("play").textContent="Pause";$("rec").classList.add("on");raf=requestAnimationFrame(tick);lock()}else c.textContent=n},1000)}
+function stop(){run=false;cancelAnimationFrame(raf);$("rec").classList.remove("on");$("play").textContent=pos>0?"Resume":"Start";unlock()}
 function lock(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wake=w}).catch(function(){})}catch(e){}}
 function unlock(){try{if(wake){wake.release();wake=null}}catch(e){}}
 function setFont(){txt.style.fontSize=data.siz+"px"}
-
-$("go").onclick=function(){commit();txt.textContent=cur.body||"(empty script)";pos=0;
-  $("spd").value=data.spd;$("siz").value=data.siz;setFont();applyT();$("play").textContent="Start";show("prompter")};
-$("play").onclick=function(){if(run)stop();else if($("count").style.display==="flex"){}else start()};
-$("exit").onclick=function(){stop();clearInterval(start.iv);$("count").style.display="none";show("editor")};
+$("go").onclick=function(){commit();buildTxt(cur.body||"(empty script)");pos=0;$("spd").value=data.spd;$("siz").value=data.siz;
+  setFont();applyT();$("panel").classList.remove("on");$("play").textContent="Start";shots();show("prompter")};
+$("play").onclick=function(){if(run)stop();else if($("count").style.display!=="flex")start()};
+$("exit").onclick=function(){stop();clearInterval(start.iv);$("count").style.display="none";show("editor");shots()};
+$("shb").onclick=function(){$("panel").classList.toggle("on")};
 $("top").onclick=function(){pos=0;applyT();if(!run)$("play").textContent="Start"};
 $("mir").onclick=function(){data.mirror=!data.mirror;save();applyT();toast(data.mirror?"Mirror on":"Mirror off")};
 $("spd").oninput=function(){data.spd=+this.value;save()};
@@ -175,7 +308,7 @@ view.addEventListener("touchstart",function(e){ty=e.touches[0].clientY},{passive
 view.addEventListener("touchmove",function(e){var y=e.touches[0].clientY;pos=Math.min(maxPos(),Math.max(0,pos+(ty-y)));ty=y;applyT()},{passive:true});
 document.addEventListener("visibilitychange",function(){if(document.hidden&&run)stop()});
 
-render();
+render();fillAng();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>
